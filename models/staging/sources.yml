@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: flipkart_raw
+    database: awsdatacatalog
+    schema: flipkart_raw_db
+    description: "Raw Flipkart e-commerce Parquet tables cataloged via AWS Glue Crawler."
+    tables:
+      - name: customers
+        description: "Raw customer master data (contains mixed-case cities and null loyalty tiers)."
+      - name: products
+        description: "Raw product catalog (contains nested category trees and ₹ formatted price strings)."
+      - name: orders
+        description: "Raw order header records (contains intentional duplicate order_ids)."
+      - name: order_items
+        description: "Raw line-item order details at order_item_id grain."
+      - name: shipments
+        description: "Raw logistics SLA tracking per shipment."

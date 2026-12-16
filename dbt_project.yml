@@ -1,0 +1,28 @@
+name: 'flipkart_dbt_athena'
+version: '1.0.0'
+config-version: 2
+
+profile: 'flipkart_dbt_athena'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  flipkart_dbt_athena:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table
+      +table_type: iceberg
+      +schema: marts

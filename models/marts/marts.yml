@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Customer 360 dimension with lifetime spend and value segmentation. Grain: 1 row per customer_id."
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_value_segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['VIP', 'High Value', 'Active', 'Prospect']
+
+  - name: dim_products
+    description: "Product dimension with parsed category tree and lifetime sales metrics. Grain: 1 row per product_id."
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_orders
+    description: "Incremental Iceberg fact table at order_id grain combining line-item revenue and shipment SLA metrics."
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+
+  - name: mart_seller_sla_performance
+    description: "Executive seller and logistics partner performance mart. Grain: 1 row per seller_id + logistics_partner."
+    columns:
+      - name: seller_id
+        tests:
+          - not_null
+      - name: logistics_partner
+        tests:
+          - not_null

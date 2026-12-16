@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: stg_flipkart__customers
+    description: "Cleaned Flipkart customer master table. Grain: 1 row per customer_id."
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: city
+        tests:
+          - not_null
+      - name: loyalty_tier
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Flipkart Plus', 'Standard']
+
+  - name: stg_flipkart__products
+    description: "Cleaned Flipkart product catalog with parsed category hierarchy and numeric INR prices. Grain: 1 row per product_id."
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+      - name: main_category
+        tests:
+          - not_null
+      - name: brand
+        tests:
+          - not_null
+
+  - name: stg_flipkart__orders
+    description: "Deduplicated Flipkart order headers. Grain: 1 row per order_id."
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_flipkart__customers')
+              field: customer_id
+      - name: order_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['DELIVERED', 'SHIPPED', 'CANCELLED', 'RETURNED']
+
+  - name: stg_flipkart__order_items
+    description: "Cleaned order line items. Grain: 1 row per order_item_id."
+    columns:
+      - name: order_item_id
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_flipkart__orders')
+              field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_flipkart__products')
+              field: product_id
+
+  - name: stg_flipkart__shipments
+    description: "Cleaned logistics SLA tracking per shipment. Grain: 1 row per shipment_id."
+    columns:
+      - name: shipment_id
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_flipkart__orders')
+              field: order_id
