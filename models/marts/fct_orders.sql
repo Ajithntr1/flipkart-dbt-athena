@@ -21,7 +21,7 @@ order_items_agg AS (
         COUNT(DISTINCT order_item_id) AS line_item_count,
         SUM(quantity) AS total_units,
         CAST(SUM(gross_item_revenue) AS DECIMAL(14, 2)) AS gross_order_revenue,
-        CAST(SUM(net_item_revenue) AS DECIMAL(14, 2)) AS net_order_revenue
+        CAST(SUM(gross_item_revenue + discount_amount) AS DECIMAL(14, 2)) AS net_order_revenue
     FROM {{ ref('int_order_items_enriched') }}
     GROUP BY 1
 ),
