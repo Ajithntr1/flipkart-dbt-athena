@@ -5,3 +5,6 @@ logs/
 __pycache__/
 .ipynb_checkpoints/
 *.parquet
+.airflow/
+.venv_airflow/
+.venv_spark/
